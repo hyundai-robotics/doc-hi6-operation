@@ -6944,11 +6944,11 @@ The manual method of setting the distance and angle of TCP based on the robot's 
 * `[Inertia]`: The moment of inertia \(kg/m2\) of the tool with respect to the tool coordinate. You can set it using the load estimation function.
 * Allowable Ratio: \(Only for the robot models to which high-load mode is applied\) This is the ratio of the current setting against the allowable reference value. The robot operation, according to the allowable ratio, is as follows.
 
-| Classification | Normal | High-load mode | Exception allowable mode | Playback impossible \(Large size\) |
+| Classification | Normal mode | High-load mode | Exception allowable mode | Playback impossible \(Large size\) |
 | :--- | :--- | :--- | :--- | :--- |
-| Weight ratio \(%\) | - 100 | 100-120 | 100-120 | 120 - |
-| Moment ratio \(%\) | - 100 | 100-110 | 100-115 \(150\) | 115 \(150\) - |
-| Inertia ratio \(%\) | - 100 | 100-130 | 100-150 \(600\) | 150 \(600\) - |
+| Weight ratio \(%\) | - 100 | 100-120 | -120 | 120 - |
+| Moment ratio \(%\) | - 100 | 100-110 | -115 \(150\) | 115 \(150\) - |
+| Inertia ratio \(%\) | - 100 | 100-130 | -150 \(600\) | 150 \(600\) - |
 
 {% hint style="info" %}
 The allowable ratio can be changed depending on the robot model and controller software version.
@@ -7546,11 +7546,19 @@ The collision detection function monitors the disturbance torque and the rate of
       </td>
       <td style="text-align:left">Used to delete the highest level. Deletion is possible starting from Level 6 and above. </td>
     </tr>
+    <tr>
+      <td style="text-align:left"> 
+        <img src="../../../_assets/c9.png" alt/>
+      </td>
+      <td style="text-align:left">Used to set the collision detection level for each mode switch type. </td>
+    </tr>
   </tbody>
 </table>
 
 {% hint style="info" %}
-Collision detection measured values are displayed for up to a maximum of 2 minutes.
+* Collision detection measured values are displayed for up to a maximum of 2 minutes.
+* Mode Switch Level: Applies the collision detection level to each mode (Manual / Auto / Remote).
+* When mode switch level setting is disabled, collision level is changed to Lv. 1.
 {% endhint %}
 [__SOURCE](7-system/4-robot-parameter/9-jog-inch-level/README.md)
 # 7.4.9 Jog Inching Level Setting
@@ -10133,10 +10141,10 @@ This section describes important precautions to keep in mind when doing so.
 
 #### Applying Changes After Modifying .job Files in the project/jobs/ Folder
 
-When you add or overwrite .job files in the `project/jobs/` folder using FTP software, the robot controller does not immediately reflect these changes in memory.
-(When using HRWorkbench or file manager, changes are detected instantly and automatically loaded into memory.)
+Starting with `V70.06-00`, `.job` files added to or overwritten in the `project/jobs/` folder via FTP are applied automatically. Updates to a Job on the call stack are deferred until the Job leaves the call stack or execution stops.
 
-There are two ways to apply the updated files to memory:
+In versions earlier than `V70.06-00`, use one of the methods below to load the updated `.job` files into memory after transferring them via FTP.
+(When using HRWorkbench or file manager, changes are detected instantly and automatically loaded into memory.)
 
 - On the HOME screen, click the `...` button on the console bar and select `reload updated jobs`.
 

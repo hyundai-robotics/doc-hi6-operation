@@ -70,9 +70,17 @@ The collision detection function monitors the disturbance torque and the rate of
       </td>
       <td style="text-align:left">Used to delete the highest level. Deletion is possible starting from Level 6 and above. </td>
     </tr>
+    <tr>
+      <td style="text-align:left"> 
+        <img src="../../../_assets/c9.png" alt/>
+      </td>
+      <td style="text-align:left">Used to set the collision detection level for each mode switch type. </td>
+    </tr>
   </tbody>
 </table>
 
 {% hint style="info" %}
-Collision detection measured values are displayed for up to a maximum of 2 minutes.
+* Collision detection measured values are displayed for up to a maximum of 2 minutes.
+* Mode Switch Level: Applies the collision detection level to each mode (Manual / Auto / Remote).
+* When mode switch level setting is disabled, collision level is changed to Lv. 1.
 {% endhint %}
