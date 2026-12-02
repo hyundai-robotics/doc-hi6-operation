@@ -70,9 +70,17 @@
       </td>
       <td style="text-align:left">최대 레벨을 삭제 하고자 할때 사용합니다. LV6 이상부터 삭제 가능 합니다. </td>
     </tr>
+    <tr>
+      <td style="text-align:left">
+        <img src="../../../_assets/c9.png" alt/>
+      </td>
+      <td style="text-align:left">각 운전 모드별 충돌 검지 레벨을 설정할 때 사용합니다.</td>
+    </tr>
   </tbody>
 </table>
 
 {% hint style="info" %}
-충돌 검지 측정값은 최대 2분 이내로 출력됩니다
+* 충돌 검지 측정값은 최대 2분 이내로 출력됩니다.
+* 모드별 충돌 검지: 각 모드(수동 / 자동 / 원격)에 충돌 검지 레벨을 적용합니다.
+* 모드별 충돌 검지 설정을 무효로 변경하면 충돌 검지 레벨이 LV1으로 변경됩니다.
 {% endhint %}
