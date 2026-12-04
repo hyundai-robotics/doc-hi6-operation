@@ -5048,7 +5048,8 @@ Touch [Brake Diagnostics] in the button list below to display the brake diagnost
       <p>Displays the current angular displacement, maximum angular displacement, and reference angular displacement when torque is applied in the Brake Hold/Release state.</p> 
       <ul> 
         <li>The current angular displacement is displayed only for the axis under inspection.</li> 
-        <li>When the reference value setting mode is active, the axis name is highlighted in yellow.</li> 
+        <li>When inspecting, the axis name is displayed in yellow.</li>  
+        <li>When in reference value setting mode, it is displayed in the screen title.</li>
       </ul> 
     </td> 
   </tr> 
