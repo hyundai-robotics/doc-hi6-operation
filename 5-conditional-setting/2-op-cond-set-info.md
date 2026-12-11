@@ -23,6 +23,20 @@ While in the step backward operation, only the input wait signal function will b
 {% endhint %}
 
 * `[4: Re-execution of the function after step backward and forward]`: You can perform setting in a way that the previously executed functions among the functions recorded in the job program can be executed again when in the step forward operation again after the step backward operation.
+  * **Hi6 V70.04-04 and later**: When this setting is enabled, functions are executed again at their reference step position on resuming forward operation if backward motion has reached or passed that position. If forward operation resumes before backward motion reaches the reference position, the functions are not executed again.
+  * The same position criterion applies to restarting automatic operation and to step forward operation with the execution unit set to End. During manual forward operation, the Off / On / I On options and the execution-unit stop rules remain applicable.
+  * Behavior with this setting disabled is not affected by this change.
+
+{% hint style="warning" %}
+**Caution: Function re-execution differs by controller software version**
+
+In **Hi6 V70.04-03 and earlier**, functions may not be executed again even with this setting enabled if backward motion passes the step containing the functions, stops before reaching the preceding step, and is then followed by forward operation. In **V70.04-04 and later**, these functions are executed again after returning to their reference step position.
+
+Do not assume that a process has resumed correctly merely because this setting is enabled. Check the software version, backward travel position, function execution setting, and actual process state. Also check the effects of repeated actions, such as counter increments or starting external equipment. This setting does not expand the range of functions executed during backward motion.
+
+For the position criterion and version-specific examples, refer to "Precautions for Function Re-execution after Step Backward/Forward" in "[2.1.3 Step Forward/Backward](../2-operation/1-manual-operation/3-step-fwd-bwd.md)".
+{% endhint %}
+
 </br>
 
 * `[5: Path recovery during step FWD/BWD]`: You can set the mode of executing path recovery when in the step forward/backward operation.

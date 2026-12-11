@@ -43,7 +43,79 @@ You can set the maximum speed for the step forward/backward operation and set wh
   * On: You can execute all functions. Should be used after the external interlock is completed.
   * I On: You can execute only the input wait function. It should be used when it is necessary to check the safety through the external interlock.
 
+## Precautions for Function Re-execution after Step Backward/Forward
 
+When `[4: Re-execution of the function after step backward and forward]` in the condition settings is **enabled**, previously executed functions can be executed again when the robot returns in the forward direction after moving backward. Re-execution depends on **whether backward motion has reached the position of the step where the functions are recorded**.
 
+{% hint style="warning" %}
+**Caution: Omitted operations and repeated function execution**
 
+Do not assume that welding or another process has resumed correctly merely because step forward operation or automatic operation has been restarted. Before resuming work, check the controller software version, function re-execution setting, backward travel position, and actual process state.
 
+Re-executing functions can repeat actions such as incrementing a counter or starting external equipment. Check the effects of repeated execution. This setting **does not enable additional functions during backward motion**.
+{% endhint %}
+
+### Applicable Conditions
+
+* The version numbers below refer to **Hi6 controller software**. The improved behavior applies to **V70.04-04 and later**, including V70.04-04.
+* The descriptions below assume that **Re-execution of the function after step backward and forward** is **enabled**. **Behavior with this setting disabled is not affected by this change.**
+* During manual forward operation, the **Off / On / I On** options for **Function execution during step FWD** also apply. Enabling re-execution does not override Off / I On to force execution of ordinary functions.
+* **The same position criterion applies to restarting automatic operation and to step forward operation with the execution unit set to End.** The command-by-command and step-by-step stop rules for Cmd / Step apply separately.
+
+### Differences between Software Versions
+
+The following table compares this sequence: **stop while moving to S6 → move backward past S5 → stop before reaching S4 → resume forward operation**.
+
+| Hi6 Software Version | Behavior on Returning to S5 |
+| --- | --- |
+| **V70.04-03 and earlier (before the change)** | Even after backward motion passes S5, retained execution history **may cause the S5 functions to be skipped**. Enabling re-execution alone does not guarantee that these functions will be executed again. |
+| **V70.04-04 and later (after the change)** | **The S5 functions are executed again after the robot returns to S5**, before moving to S6. During manual forward operation, the function execution setting and execution-unit stop rules still apply. |
+
+### Position Criterion in V70.04-04 and Later
+
+Here, **S5 is the reference step position where the functions are recorded**. If the robot stops at an intermediate position, re-execution takes place after returning to the reference position, not immediately at the intermediate stop position.
+
+| Backward Travel before Resuming Forward Operation | Re-execution of S5 Functions |
+| --- | --- |
+| Stop backward motion before reaching S5, then resume forward operation | The S5 functions are not executed again. |
+| Reach S5, then resume forward operation | The functions are executed again at S5. |
+| Move backward past S5 toward S4, then resume forward operation | The functions are executed again after returning to S5. |
+
+### Example: Stop after Passing S5 but before Reaching S4
+
+![Function re-execution example: stop while moving to S6, move backward past S5 but stop before S4, then resume forward operation](../../_assets/step-bwd-fwd-function-replay-example-en.png)
+
+In the figure, **Before means V70.04-03 and earlier**, and **After means V70.04-04 and later**.
+
+1. Execute forward from S3 to initialize the counter and execute the S4 and S5 functions once each. Then **stop while moving to S6**.
+2. **Move backward past S5, but stop before reaching S4**.
+3. **Restart automatic operation, or perform step forward operation with the execution unit set to End**, to return to S5. For a manual test of the counter values below, set function execution to **On**.
+
+The program below illustrates the behavior only. Speed, position, and other move arguments are omitted.
+
+```text
+S3  move L, ...
+    var cnt=0
+S4  move L, ...
+    cnt=cnt+1
+    delay 3
+S5  move L, ...
+    cnt=cnt+1
+    delay 3
+S6  move L, ...
+    delay 3
+S7  move L, ...
+    print cnt
+    end
+```
+
+After the initial execution of S4 and S5, the counter is **2**. The following table shows the expected result after performing the backward/forward sequence above once.
+
+| Case | Function Handling on Returning to S5 | Expected Output at S7 |
+| --- | --- | --- |
+| V70.04-03 and earlier, when the function-skipping behavior described above occurs | The S5 increment statement and delay 3 are not executed again. | **2** |
+| V70.04-04 and later | The S5 increment statement and delay 3 are executed again. | **3** |
+
+**The S4 functions are not executed again because backward motion did not reach S4.** Since S6 also contains delay 3, a delay alone does not prove that the S5 functions were executed again. Check both the execution position and the counter value.
+
+For the setting description, refer to "[5.2 Information of Operation Conditions Setting](../../5-conditional-setting/2-op-cond-set-info.md)".
